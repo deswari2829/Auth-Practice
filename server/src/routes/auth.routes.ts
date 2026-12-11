@@ -171,7 +171,11 @@ router.post("/login", loginRateLimiter, async (req, res) => {
 router.get("/me", requireAuth, (req, res) => {
   res.status(200).json({
     message: "You are authenticated",
-    userId: res.locals.userId,
+    user: {
+      id: res.locals.userId,
+      name: res.locals.userName,
+      email: res.locals.userEmail,
+    },
   });
 });
 
