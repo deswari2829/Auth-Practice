@@ -1,5 +1,8 @@
 import app from "./app.js";
-const PORT = 3000;
+import { testDatabaseConnection } from "./db.js";
+import { PORT } from "./config.js";
+
+testDatabaseConnection();
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
