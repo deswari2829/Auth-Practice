@@ -32,11 +32,12 @@ const requireAuth: RequestHandler = async (req, res, next) => {
 
     // Check whether the session exists and is still valid
     const result = await pool.query(
-      `SELECT user_id
+      `SELECT sessions.user_id, users.name, users.email
        FROM sessions
-       WHERE token_hash = $1
-       AND expires_at > NOW()
-       AND revoked_at IS NULL`,
+       JOIN users ON users.id = sessions.user_id
+       WHERE sessions.token_hash = $1
+       AND sessions.expires_at > NOW()
+       AND sessions.revoked_at IS NULL`,
       [tokenHash]
     );
 
@@ -49,6 +50,8 @@ const requireAuth: RequestHandler = async (req, res, next) => {
 
     // Save the logged-in user's ID for the next handler
     res.locals.userId = result.rows[0].user_id;
+    res.locals.userName = result.rows[0].name;
+    res.locals.userEmail = result.rows[0].email;
 
     next();
   } catch (error) {
